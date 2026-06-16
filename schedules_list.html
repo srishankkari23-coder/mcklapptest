@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Schedules Hub</title>
+    <style>
+        :root {
+            --primary-navy: #1e3a8a;
+            --bg-canvas: #f8fafc;
+            --card-surface: #ffffff;
+            --text-dark: #0f172a;
+            --radius-default: 12px;
+            --shadow-subtle: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-canvas); font-family: sans-serif; margin: 0; padding: 0; }
+        .app-screen { width: 100%; max-width: 100%; height: auto; background-color: var(--bg-canvas); border: none; border-radius: 0; padding: 20px; display: flex; flex-direction: column; justify-content: flex-start; }
+        .action-bar-header { display: flex; align-items: center; gap: 15px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; margin-bottom: 25px; }
+        .action-bar-header h2 { font-size: 20px; color: var(--primary-navy); }
+        .back-arrow-btn { background: #e2e8f0; border: none; font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 6px; cursor: pointer; color: var(--text-dark); }
+        .options-vertical-grid { display: flex; flex-direction: column; gap: 14px; }
+        .schedule-option-row { width: 100%; padding: 18px; background: var(--card-surface); border: 1px solid #e2e8f0; border-radius: var(--radius-default); text-align: left; font-size: 16px; font-weight: 500; color: var(--text-dark); cursor: pointer; box-shadow: var(--shadow-subtle); transition: all 0.2s ease; }
+        .schedule-option-row:hover { border-color: var(--primary-navy); background: #f8fafc; transform: translateX(2px); }
+    </style>
+</head>
+<body>
+<div id="hp2d48-screen-002" class="app-screen">
+    <header class="action-bar-header">
+        <button id="btnBackToMain" class="back-arrow-btn">Back</button>
+        <h2>Schedules Hub</h2>
+    </header>
+    <section class="options-vertical-grid">
+        <button id="schBtn1" class="schedule-option-row">Schedule 1</button>
+        <button id="schBtn2" class="schedule-option-row">Schedule 2</button>
+        <button id="schBtn3" class="schedule-option-row">Schedule 3</button>
+        <button id="schBtn4" class="schedule-option-row">Schedule 4</button>
+    </section>
+</div>
+<script>
+    (function() {
+        document.getElementById('btnBackToMain').onclick = function() {
+            window.location.href = 'index.html';
+        };
+        function openScheduleDetails(scheduleId) {
+            window.location.href = 'schedule_details.html?id=' + scheduleId;
+        }
+        document.getElementById('schBtn1').onclick = function() { openScheduleDetails('sch_1'); };
+        document.getElementById('schBtn2').onclick = function() { openScheduleDetails('sch_2'); };
+        document.getElementById('schBtn3').onclick = function() { openScheduleDetails('sch_3'); };
+        document.getElementById('schBtn4').onclick = function() { openScheduleDetails('sch_4'); };
+    })();
+</script>
+</body>
+</html>

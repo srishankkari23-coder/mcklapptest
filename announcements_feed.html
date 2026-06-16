@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Notice Board</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background-color: #ffffff; margin: 0; padding: 0; }
+        
+        .phone-container { background-color: #ffffff; width: 100%; max-width: 100%; min-height: 100vh; height: auto; padding: 25px 20px; display: flex; flex-direction: column; position: relative; border: none; border-radius: 0; transition: transform 0.1s ease; }
+        .header-row { display: flex; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #edf2f7; }
+        .back-button { background-color: #e2e8f0; color: #000000; border: none; padding: 8px 16px; border-radius: 8px; font-size: 16px; font-weight: bold; text-decoration: none; }
+        .main-title { color: #0033a0; font-size: 22px; font-weight: bold; margin-left: 20px; }
+        
+        .notice-list { flex-grow: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: scroll; overflow-x: hidden; position: relative; padding-right: 4px; }
+        .notice-list::-webkit-scrollbar { width: 6px; }
+        .notice-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        .notice-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .notice-list::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .notice-card { background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; width: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; max-height: 500px; flex-shrink: 0; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+        
+        /* Tap area optimization */
+        .top-row { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 22px; cursor: pointer; }
+        .left-group, .right-group { display: flex; align-items: center; gap: 12px; pointer-events: none; }
+        
+        .circle-icon { width: 16px; height: 16px; border: 2px solid #0033a0; border-radius: 50%; }
+        .notice-text { font-size: 15px; font-weight: bold; color: #0033a0; }
+        .status-tag { font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 10px; text-transform: capitalize; }
+        .status-tag.unread { background-color: #ffeef0; color: #ff4d4d; }
+        .status-tag.read { background-color: #f1f5f9; color: #64748b; }
+        .arrow-icon { color: #0033a0; font-size: 10px; transition: transform 0.2s ease; }
+        
+        .details-content { display: none; font-size: 14px; color: #334155; line-height: 1.4; margin-top: 12px; }
+        .notice-card.expanded .details-content { display: block; }
+        .notice-card.expanded .arrow-icon { transform: rotate(90deg); }
+        
+        .delete-overlay { position: absolute; right: -100px; top: 0; bottom: 0; width: 100px; background-color: #ff4d4d; color: white; font-weight: bold; font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; transition: right 0.1s ease; }
+        .refresh-spinner { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; border: 3px solid #cbd5e1; border-top-color: #0033a0; border-radius: 50%; animation: spin 1s linear infinite; display: none; z-index: 10; }
+        @keyframes spin { to { transform: translateX(-50%) rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="phone-container" id="phoneContainer">
+        <div class="refresh-spinner" id="spinner"></div>
+        <div class="header-row">
+            <a href="index.html" class="back-button">Back</a>
+            <h1 class="main-title">Notice Board</h1>
+        </div>
+        <div class="notice-list" id="noticeList">
+            <div class="notice-card">
+                <div class="top-row" onclick="handleCardTap(this)">
+                    <div class="left-group"><div class="circle-icon"></div><span class="notice-text">1. System Maintenance</span></div>
+                    <div class="right-group"><span class="status-tag unread">Unread</span><span class="arrow-icon">▶</span></div>
+                </div>
+                <div class="details-content">The portal will undergo server updates Saturday from 2AM to 6AM.</div>
+                <div class="delete-overlay" onclick="handleDeleteClick(event, this)">Delete</div>
+            </div>
+            <div class="notice-card">
+                <div class="top-row" onclick="handleCardTap(this)">
+                    <div class="left-group"><div class="circle-icon"></div><span class="notice-text">2. Module Registration</span></div>
+                    <div class="right-group"><span class="status-tag unread">Unread</span><span class="arrow-icon">▶</span></div>
+                </div>
+                <div class="details-content">Enrollment tracks for upcoming modules close this Friday at 5PM.</div>
+                <div class="delete-overlay" onclick="handleDeleteClick(event, this)">Delete</div>
+            </div>
+            <div class="notice-card">
+                <div class="top-row" onclick="handleCardTap(this)">
+                    <div class="left-group"><div class="circle-icon"></div><span class="notice-text">3. Career Fair 2026</span></div>
+                    <div class="right-group"><span class="status-tag unread">Unread</span><span class="arrow-icon">▶</span></div>
+                </div>
+                <div class="details-content">Join us at the Main Block Hall this Wednesday from 10AM to 4PM.</div>
+                <div class="delete-overlay" onclick="handleDeleteClick(event, this)">Delete</div>
+            </div>
+            <div class="notice-card">
+                <div class="top-row" onclick="handleCardTap(this)">
+                    <div class="left-group"><div class="circle-icon"></div><span class="notice-text">4. Extended Library Hours</span></div>
+                    <div class="right-group"><span class="status-tag unread">Unread</span><span class="arrow-icon">▶</span></div>
+                </div>
+                <div class="details-content">The library will remain open until midnight during the upcoming examination weeks.</div>
+                <div class="delete-overlay" onclick="handleDeleteClick(event, this)">Delete</div>
+            </div>
+            <div class="notice-card">
+                <div class="top-row" onclick="handleCardTap(this)">
+                    <div class="left-group"><div class="circle-icon"></div><span class="notice-text">5. Scholarship Applications</span></div>
+                    <div class="right-group"><span class="status-tag unread">Unread</span><span class="arrow-icon">▶</span></div>
+                </div>
+                <div class="details-content">Applications for financial aid and merit scholarships are now open for the next semester.</div>
+                <div class="delete-overlay" onclick="handleDeleteClick(event, this)">Delete</div>
+            </div>
+            <div class="notice-card">
+                <div class="top-row" onclick="handleCardTap(this)">
+                    <div class="left-group"><div class="circle-icon"></div><span class="notice-text">6. Clubs & Societies Day</span></div>
+                    <div class="right-group"><span class="status-tag unread">Unread</span><span class="arrow-icon">▶</span></div>
+                </div>
+                <div class="details-content">Come check out over 40 student clubs setting up booths in the courtyard this Thursday!</div>
+                <div class="delete-overlay" onclick="handleDeleteClick(event, this)">Delete</div>
+            </div>
+            <div class="notice-card">
+                <div class="top-row" onclick="handleCardTap(this)">
+                    <div class="left-group"><div class="circle-icon"></div><span class="notice-text">7. Sports Carnival Signups</span></div>
+                    <div class="right-group"><span class="status-tag unread">Unread</span><span class="arrow-icon">▶</span></div>
+                </div>
+                <div class="details-content">Registration for track and field events as well as indoor team tournaments is now officially live.</div>
+                <div class="delete-overlay" onclick="handleDeleteClick(event, this)">Delete</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const container = document.getElementById('phoneContainer');
+        const listArea = document.getElementById('noticeList');
+        const spinner = document.getElementById('spinner');
+        
+        // PULL TO REFRESH LOGIC
+        let pullStartY = 0, pullCurrentY = 0, isPulling = false;
+        const startPull = (y) => { if (listArea.scrollTop === 0) { pullStartY = y; isPulling = true; } };
+        const movePull = (y) => { if (!isPulling) return; pullCurrentY = y; let diff = pullCurrentY - pullStartY; if (diff > 0 && diff < 80) { container.style.transform = `translateY(${diff}px)`; spinner.style.display = 'block'; spinner.style.top = `${diff - 40}px`; } };
+        const endPull = () => { if (!isPulling) return; isPulling = false; container.style.transform = 'translateY(0)'; if (pullCurrentY - pullStartY > 60) { location.reload(); } else { spinner.style.display = 'none'; } };
+        
+        listArea.addEventListener('touchstart', (e) => startPull(e.touches[0].clientY), {passive: true});
+        listArea.addEventListener('touchmove', (e) => movePull(e.touches[0].clientY), {passive: true});
+        listArea.addEventListener('touchend', endPull);
+
+        // CLEAN SINGLE-TAP SINGLE-FINGER EXPAND FUNCTION
+        function handleCardTap(topRowElement) {
+            const card = topRowElement.closest('.notice-card');
+            const tag = card.querySelector('.status-tag');
+            
+            card.classList.toggle('expanded');
+            
+            if (tag.classList.contains('unread')) {
+                tag.classList.remove('unread');
+                tag.classList.add('read');
+                tag.innerText = 'Read';
+            }
+        }
+
+        // SMOOTH SWIPE-LEFT TO DELETE DETECTOR
+        listArea.querySelectorAll('.notice-card').forEach(card => {
+            let swipeStartX = 0, currentTranslateX = 0, isSwiping = false;
+            const overlay = card.querySelector('.delete-overlay');
+            
+            const startSwipe = (x) => {
+                swipeStartX = x;
+                isSwiping = true;
+                card.style.transition = 'none';
+            };
+            
+            const moveSwipe = (x) => {
+                if (!isSwiping) return;
+                let diffX = x - swipeStartX;
+                
+                // Only treat it as a slide movement if the horizontal drag exceeds 15px
+                if (diffX < -15) {
+                    currentTranslateX = Math.max(diffX + 15, -100);
+                    card.style.transform = `translateX(${currentTranslateX}px)`;
+                    overlay.style.right = `${-100 - currentTranslateX}px`;
+                }
+            };
+            
+            const endSwipe = () => {
+                if (!isSwiping) return;
+                isSwiping = false;
+                
+                // If slid past the 70px threshold, latch the delete button open
+                if (currentTranslateX <= -70) {
+                    card.style.transition = 'all 0.2s ease';
+                    card.style.transform = 'translateX(-100px)';
+                    overlay.style.right = '0px';
+                } else {
+                    // Reset card positioning cleanly
+                    card.style.transition = 'all 0.2s ease';
+                    card.style.transform = 'translateX(0px)';
+                    overlay.style.right = '-100px';
+                    currentTranslateX = 0;
+                }
+            };
+            
+            card.addEventListener('touchstart', (e) => startSwipe(e.touches[0].clientX), {passive: true});
+            card.addEventListener('touchmove', (e) => moveSwipe(e.touches[0].clientX), {passive: true});
+            card.addEventListener('touchend', endSwipe);
+        });
+
+        // HANDLES DELETION TRANSITIONS ON TAP
+        function handleDeleteClick(event, overlayElement) {
+            event.stopPropagation();
+            const card = overlayElement.closest('.notice-card');
+            card.style.transition = 'all 0.2s ease-out';
+            card.style.transform = 'translateX(-120%)';
+            setTimeout(() => {
+                card.style.maxHeight = '0px';
+                card.style.margin = '0px';
+                card.style.padding = '0px';
+                card.style.opacity = '0';
+                card.style.border = 'none';
+                setTimeout(() => card.remove(), 200);
+            }, 150);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Main Menu</title>
+    <style>
+        :root { --navy: #1e3a8a; --blue: #2563eb; --canvas: #f8fafc; --surface: #ffffff; --muted: #64748b; --radius: 12px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #dce6f0; font-family: sans-serif; margin: 0; padding: 0; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+        .app-screen { width: 92%; max-width: 400px; margin: 24px auto; background: var(--canvas); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .welcome-label { font-size: 18px; font-weight: bold; margin-bottom: 12px; }
+        .banner-box { width: 100%; height: 150px; background: #e2e8f0; border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+        .banner-img { width: 100%; height: 100%; object-fit: cover; }
+        .info-block { background: #f1f5f9; border-left: 4px solid var(--navy); padding: 16px; font-size: 15px; font-weight: 600; border-radius: 6px; margin-bottom: 4px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+        .hint-label { font-size: 11px; color: var(--muted); margin-bottom: 12px; font-style: italic; }
+        .nav-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+        .nav-btn { width: 100%; padding: 15px; background: var(--blue); color: white; font-size: 16px; font-weight: 600; border: none; border-radius: var(--radius); cursor: pointer; text-align: center; }
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.4); display:none; justify-content:center; align-items:flex-end; z-index:1000; }
+        .drawer-box { width:100%; max-width: 400px; background:var(--surface); border-radius:16px 16px 0 0; padding:24px 20px; transform:translateY(100%); transition:transform 0.25s ease; }
+        .drawer-title { font-size: 16px; font-weight: bold; color: var(--navy); margin-bottom: 16px; text-align: center; }
+        .drawer-btn { width:100%; padding:14px; font-size:14px; font-weight:600; text-align:left; background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid var(--blue); border-radius:8px; cursor:pointer; margin-bottom:10px; }
+        .drawer-close { width:100%; padding:10px; background:transparent; border:none; color:var(--muted); font-weight:600; cursor:pointer; text-align:center; }
+    </style>
+</head>
+<body>
+<div class="app-screen">
+    <h2 class="welcome-label">welcome anna</h2>
+    <div class="banner-box"><img src="mckl campus.jpeg" alt="Campus Banner" class="banner-img"></div>
+    <div id="studentInfoBlock" class="info-block">Academic Information</div>
+    <div class="hint-label">(Press and hold to view choices)</div>
+    <audio id="drawerChime" src="chime.mp3" preload="auto"></audio>
+    <nav class="nav-stack">
+        <button onclick="location.href='schedules_list.html'" class="nav-btn">Schedules</button>
+        <button onclick="location.href='announcements_feed.html'" class="nav-btn">Announcements</button>
+        <button onclick="location.href='attendance_monitor.html'" class="nav-btn">Attendance</button>
+    </nav>
+    <div id="drawerOverlay" class="modal-overlay">
+        <div id="drawerContent" class="drawer-box">
+            <h3 class="drawer-title">Student Information Links</h3>
+            <button onclick="location.href='academic_information.html'" class="drawer-btn">View Academic Results</button>
+            <button onclick="location.href='student_profile.html'" class="drawer-btn">View Student Profile</button>
+            <button id="btnCloseDrawer" class="drawer-close">Cancel</button>
+        </div>
+    </div>
+</div>
+<script>
+    const mainBtn = document.getElementById('studentInfoBlock'), overlay = document.getElementById('drawerOverlay'), drawer = document.getElementById('drawerContent'), audio = document.getElementById('drawerChime');
+    let timer;
+    mainBtn.onmousedown = mainBtn.ontouchstart = () => {
+        timer = setTimeout(() => {
+            overlay.style.display = 'flex';
+            setTimeout(() => { drawer.style.transform = 'translateY(0)'; }, 10);
+            if (audio) { audio.currentTime = 0; audio.play(); }
+        }, 600);
+    };
+    mainBtn.onmouseup = mainBtn.ontouchend = () => clearTimeout(timer);
+    document.getElementById('btnCloseDrawer').onclick = () => { drawer.style.transform = 'translateY(100%)'; setTimeout(() => { overlay.style.display = 'none'; }, 250); };
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Schedule Detailed View</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background-color: #ffffff; margin: 0; padding: 0; }
+        .phone-container { background-color: #ffffff; width: 100%; max-width: 100%; min-height: 100vh; height: auto; padding: 25px 20px; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: transform 0.1s ease; transform-origin: center; border: none; border-radius: 0; }
+        .header-row { display: flex; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #edf2f7; }
+        .back-button { background-color: #e2e8f0; color: #000000; border: none; padding: 8px 16px; border-radius: 8px; font-size: 16px; font-weight: bold; text-decoration: none; }
+        .main-title { color: #0033a0; font-size: 22px; font-weight: bold; margin-left: 20px; }
+        .content-area { flex-grow: 1; display: flex; flex-direction: column; }
+        .days-header-bar { background-color: #e8edf5; border-radius: 8px; display: flex; justify-content: space-around; padding: 10px 0; margin-bottom: 10px; }
+        .day-label { color: #4a5568; font-size: 14px; font-weight: bold; width: 20%; text-align: center; }
+        .timetable-grid { border: 2px dashed #cbd5e1; border-radius: 12px; display: grid; grid-template-rows: repeat(3, 1fr); height: 380px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+        .grid-row { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid #000000; }
+        .grid-row:last-child { border-bottom: none; }
+        .grid-cell { border-right: 1px solid #000000; padding: 6px; font-size: 13px; color: #000000; font-weight: 500; background-color: #ffffff; transition: background-color 0.2s; cursor: pointer; }
+        .grid-cell:last-child { border-right: none; }
+        .download-action-btn { background-color: #10a34c; color: #ffffff; font-size: 18px; font-weight: bold; text-align: center; text-decoration: none; padding: 16px; border-radius: 14px; width: 100%; display: block; }
+        
+        .refresh-spinner { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; border: 3px solid #cbd5e1; border-top-color: #0033a0; border-radius: 50%; animation: spin 1s linear infinite; display: none; }
+        @keyframes spin { to { transform: translateX(-50%) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container" id="phoneContainer">
+        <div class="refresh-spinner" id="spinner"></div>
+        <div class="content-area">
+            <div class="header-row">
+                <a href="schedules_list.html" class="back-button">Back</a>
+                <h1 class="main-title">Schedule Detailed View</h1>
+            </div>
+
+            <div class="days-header-bar">
+                <div class="day-label">Mon</div>
+                <div class="day-label">Tue</div>
+                <div class="day-label">Wed</div>
+                <div class="day-label">Thur</div>
+                <div class="day-label">Fri</div>
+            </div>
+
+            <div class="timetable-grid" id="timetableGrid">
+                <div class="grid-row">
+                    <div class="grid-cell">Math</div><div class="grid-cell">Math</div><div class="grid-cell">Science</div><div class="grid-cell">Science</div><div class="grid-cell">Math</div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell">English</div><div class="grid-cell">Science</div><div class="grid-cell">English</div><div class="grid-cell">Math</div><div class="grid-cell">English</div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell">Science</div><div class="grid-cell">English</div><div class="grid-cell">Math</div><div class="grid-cell">Science</div><div class="grid-cell">Science</div>
+                </div>
+            </div>
+        </div>
+
+        <a href="timetable.png" download="timetable.png" class="download-action-btn">
+            Download/Export Timetable PDF
+        </a>
+    </div>
+
+    <script>
+        const container = document.getElementById('phoneContainer');
+        const grid = document.getElementById('timetableGrid');
+        const spinner = document.getElementById('spinner');
+
+        let scale = 1;
+
+        // --- 1. SWIPE DOWN / MOUSE DRAG TO REFRESH ---
+        let startY = 0, currentY = 0, isDragging = false;
+        const startPull = (y) => { if (window.scrollY === 0) { startY = y; isDragging = true; } };
+        const movePull = (y) => {
+            if (!isDragging) return;
+            currentY = y;
+            let diff = currentY - startY;
+            if (diff > 0 && diff < 80) {
+                container.style.transform = `translateY(${diff}px) scale(${scale})`;
+                spinner.style.display = 'block';
+                spinner.style.top = `${diff - 40}px`;
+            }
+        };
+        const endPull = () => {
+            if (!isDragging) return;
+            isDragging = false;
+            container.style.transform = `translateY(0) scale(${scale})`;
+            if (currentY - startY > 60) { location.reload(); } else { spinner.style.display = 'none'; }
+        };
+
+        window.addEventListener('touchstart', (e) => startPull(e.touches[0].clientY));
+        window.addEventListener('touchmove', (e) => movePull(e.touches[0].clientY));
+        window.addEventListener('touchend', endPull);
+        window.addEventListener('mousedown', (e) => startPull(e.clientY));
+        window.addEventListener('mousemove', (e) => movePull(e.clientY));
+        window.addEventListener('mouseup', endPull);
+
+        // --- 2. PINCH TO ZOOM & MOUSE WHEEL ZOOM ---
+        window.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (e.deltaY < 0) { scale = Math.min(scale + 0.05, 2); } 
+            else { scale = Math.max(scale - 0.05, 0.5); }
+            container.style.transform = `scale(${scale})`;
+        }, { passive: false });
+
+        let initialDistance = 0;
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) { initialDistance = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+        });
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2 && initialDistance > 0) {
+                let dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                scale = Math.min(Math.max(dist / initialDistance, 0.5), 2);
+                container.style.transform = `scale(${scale})`;
+            }
+        });
+        window.addEventListener('touchend', (e) => { if (e.touches.length < 2) initialDistance = 0; });
+
+        // --- 3. TAP & HOLD / LONG CLICK TO EMAIL SHARE ---
+        let holdTimer;
+        
+        const triggerShare = (element) => {
+            const text = element.innerText;
+            element.style.backgroundColor = '#e2e8f0';
+            holdTimer = setTimeout(() => {
+                const targetEmail = "srishankkari08@gmail.com";
+                const emailSubject = encodeURIComponent("Shared Timetable Slot");
+                const emailBody = encodeURIComponent(`Here is the class details from my timetable: ${text}`);
+                
+                // Triggers the local device mail application with pre-loaded details
+                window.location.href = `mailto:${targetEmail}?subject=${emailSubject}&body=${emailBody}`;
+            }, 700); 
+        };
+
+        const cancelShare = (element) => { clearTimeout(holdTimer); element.style.backgroundColor = '#ffffff'; };
+
+        grid.querySelectorAll('.grid-cell').forEach(cell => {
+            cell.addEventListener('touchstart', () => triggerShare(cell));
+            cell.addEventListener('touchend', () => cancelShare(cell));
+            cell.addEventListener('touchmove', () => cancelShare(cell));
+            cell.addEventListener('mousedown', () => triggerShare(cell));
+            cell.addEventListener('mouseup', () => cancelShare(cell));
+            cell.addEventListener('mouseleave', () => cancelShare(cell));
+        });
+    </script>
+</body>
+</html>

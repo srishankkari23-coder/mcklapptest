@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Attendance Monitor</title>
+    <style>
+        :root { 
+            --navy: #1e3a8a; 
+            --blue: #2563eb; 
+            --canvas: #f8fafc; 
+            --surface: #ffffff; 
+            --text: #0f172a; 
+            --muted: #64748b; 
+            --radius: 12px; 
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background-color: #ffffff; margin: 0; padding: 0; font-family: sans-serif; }
+        
+        /* MATCHED CONTAINER STYLING: Fits the Schedule screen layout dimensions perfectly */
+        .app-screen { 
+            background-color: #ffffff; 
+            width: 100%; 
+            max-width: 100%; 
+            min-height: 100vh; 
+            height: auto; 
+            padding: 25px 20px; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+            overflow: hidden;
+            font-family: sans-serif;
+        }
+        
+        .header { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 5px; 
+            padding-bottom: 15px; 
+            border-bottom: 1px solid #edf2f7; 
+            flex-wrap: wrap;
+        }
+        
+        .header h2 { 
+            color: #0033a0; 
+            font-size: 22px; 
+            font-weight: bold; 
+            margin-left: 20px; 
+            font-family: sans-serif;
+        }
+        
+        .back-btn { 
+            background-color: #e2e8f0; 
+            color: #000000; 
+            border: none; 
+            padding: 8px 16px; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            text-decoration: none; 
+            cursor: pointer;
+            font-family: sans-serif;
+        }
+        
+        .hint-text { 
+            font-size: 11px; 
+            color: var(--muted); 
+            width: 100%; 
+            margin-top: 8px; 
+            font-style: italic; 
+            font-family: sans-serif;
+        }
+        
+        .scroll-container { 
+            flex-grow: 1; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            margin-top: 15px;
+        }
+        
+        .card { 
+            background: var(--surface); 
+            border: 1px solid #cbd5e1; 
+            border-radius: 16px; 
+            padding: 18px; 
+        }
+        
+        .title-trigger { font-size: 15px; font-weight: 700; color: #0033a0; cursor: pointer; user-select: none; font-family: sans-serif; }
+        .caption { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: sans-serif; }
+        .logs-drawer { max-height: 0; overflow: hidden; transition: all 0.25s ease; background: #f9fafb; }
+        .card.is-expanded .logs-drawer { max-height: 120px; padding: 12px; margin-top: 10px; border-top: 1px solid #e2e8f0; }
+        .log-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; color: #16a34a; font-family: sans-serif; }
+    </style>
+</head>
+<body>
+<div class="app-screen">
+    <header class="header">
+        <button class="back-btn" onclick="location.href='index.html'">Back</button>
+        <h2>Attendance Monitor</h2>
+        <div class="hint-text">* Note: Please double-tap on a module name to view attendance details.</div>
+    </header>
+
+    <div class="scroll-container">
+        <div class="card" id="c1">
+            <h3 class="title-trigger" onclick="this.dataset.clicks = Number(this.dataset.clicks || 0) + 1; setTimeout(() => { if(this.dataset.clicks == 2) { document.getElementById('c1').classList.toggle('is-expanded'); } this.dataset.clicks = 0; }, 300)">MP2S48 - Mathematics</h3>
+            <p class="caption">Total Module Hours: 30 Hours</p>
+            <div class="logs-drawer"><div class="log-row"><span>Attendance Rate:</span><span>88.3%</span></div></div>
+        </div>
+
+        <div class="card" id="c2">
+            <h3 class="title-trigger" onclick="this.dataset.clicks = Number(this.dataset.clicks || 0) + 1; setTimeout(() => { if(this.dataset.clicks == 2) { document.getElementById('c2').classList.toggle('is-expanded'); } this.dataset.clicks = 0; }, 300)">SP2S41 - Science</h3>
+            <p class="caption">Total Module Hours: 45 Hours</p>
+            <div class="logs-drawer"><div class="log-row" style="color:#dc2626"><span>Attendance Rate:</span><span>72.1%</span></div></div>
+        </div>
+
+        <div class="card" id="c3">
+            <h3 class="title-trigger" onclick="this.dataset.clicks = Number(this.dataset.clicks || 0) + 1; setTimeout(() => { if(this.dataset.clicks == 2) { document.getElementById('c3').classList.toggle('is-expanded'); } this.dataset.clicks = 0; }, 300)">EP2S41 - English</h3>
+            <p class="caption">Total Module Hours: 40 Hours</p>
+            <div class="logs-drawer"><div class="log-row"><span>Attendance Rate:</span><span>92.5%</span></div></div>
+        </div>
+    </div>
+    
+</div>
+</body>
+</html>
